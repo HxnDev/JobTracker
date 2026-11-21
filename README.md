@@ -1,12 +1,8 @@
-# Job Tracker UI
+# JobTracker
 
-A modern, mobile-friendly interface for my **Switzerland job-application tracker**.
-The Google Sheet stays the single source of truth — this app reads it, displays it
-beautifully, and writes changes straight back to it. No backend, no database, no
-server. Just a static React app on GitHub Pages talking directly to the Google
-Sheets API via browser OAuth.
+Track job applications, review hiring trends, and export filtered results from the web or Android app. Both apps use the same Google Sheet as the source of truth and connect through Google OAuth.
 
-**Live:** https://jobs.hxndev.com
+**Web app** [jobs.hxndev.com](https://jobs.hxndev.com)
 
 ## Highlights
 
@@ -23,8 +19,12 @@ Sheets API via browser OAuth.
 
 ## Tech stack
 
-React 18 · Vite · Tailwind CSS · shadcn-style UI (Radix) · Framer Motion ·
-Google Sheets API v4 · GitHub Pages.
+| Project | Stack |
+| --- | --- |
+| `apps/web` | React, Vite, Tailwind CSS, Framer Motion, Recharts, ExcelJS |
+| `apps/mobile` | Expo, React Native, Expo Router, TanStack Query, SecureStore |
+| `packages/shared` | JavaScript helpers for application records and filtering |
+| Data and sign-in | Google Sheets API and Google OAuth |
 
 ## How the sheet is mapped
 
@@ -49,9 +49,12 @@ column headers in row 3), so data starts at **row 4**. Columns:
 ## Local setup
 
 ```bash
-npm install
-cp .env.example .env   # then fill in your Client ID
-npm run dev            # http://localhost:5173
+pnpm install
+cp apps/web/.env.example apps/web/.env
+cp apps/mobile/.env.example apps/mobile/.env
+pnpm dev:web
+# In a separate terminal for Android development
+pnpm dev:mobile
 ```
 
 ### Environment variables
@@ -77,14 +80,9 @@ npm run dev            # http://localhost:5173
 
 ## Deployment
 
-Pushing to `main` triggers `.github/workflows/deploy.yml`, which builds and
-publishes to GitHub Pages.
-
-1. In the repo: **Settings → Pages → Build and deployment → Source: GitHub Actions.**
-2. **Settings → Secrets and variables → Actions → Variables** → add:
-   - `VITE_GOOGLE_CLIENT_ID`
-   - `VITE_SPREADSHEET_ID`
-   - `VITE_SHEET_NAME`
+Configure the web environment variables for the web hosting project. Add the deployed
+origin to the Google OAuth Web client and use the mobile environment template to
+configure Android sign-in.
 
 ## Roadmap
 
