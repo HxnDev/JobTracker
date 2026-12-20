@@ -1,6 +1,7 @@
 import { createContext, useContext, useMemo, useState } from 'react';
 
 export interface JobFilters {
+  stage: string;
   status: string;
   month: string;
   location: string;
@@ -16,6 +17,7 @@ interface JobFiltersContextValue {
 }
 
 const EMPTY_FILTERS: JobFilters = {
+  stage: '',
   status: '',
   month: '',
   location: '',

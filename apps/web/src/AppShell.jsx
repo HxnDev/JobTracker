@@ -22,7 +22,7 @@ export function AppShell({ onSignOut }) {
   const [editing, setEditing] = useState(null);
   const [exportOpen, setExportOpen] = useState(false);
   const [filters, setFilters] = useState({
-    status: '',
+    status: '', stage: '',
     month: '',
     location: '',
     jobSite: '',
@@ -31,7 +31,7 @@ export function AppShell({ onSignOut }) {
   const setFilter = (key, value) =>
     setFilters((current) => ({ ...current, [key]: value }));
   const clearFilters = () =>
-    setFilters({ status: '', month: '', location: '', jobSite: '' });
+    setFilters({ status: '', stage: '', month: '', location: '', jobSite: '' });
 
   const openAdd = () => {
     setEditing({

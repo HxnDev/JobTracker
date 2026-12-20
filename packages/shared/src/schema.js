@@ -5,7 +5,7 @@
 //   Row 3: real column headers
 //   Row 4+: data
 //
-// Columns A..L map to the fields below. Column J ("Days Since Applied") is a
+// Columns A..M map to the fields below. Column J ("Days Since Applied") is a
 // live formula in the sheet, so we NEVER write to it (we compute it ourselves).
 
 export const DEFAULT_SPREADSHEET_ID = '1cnkweKJ-g9ds2kJ5YeXH4Te65Nx5KabcPVJ1mTQFhA4';
@@ -15,7 +15,7 @@ export const HEADER_ROW = 3;
 export const DATA_START_ROW = 4;
 
 // Highest column letter we touch.
-export const LAST_COLUMN = 'L';
+export const LAST_COLUMN = 'M';
 
 /**
  * @typedef {Object} Job
@@ -31,6 +31,7 @@ export const LAST_COLUMN = 'L';
  * @property {string} status
  * @property {string} jobUrl
  * @property {string} rejectionReason
+ * @property {string[]} stages
  * @property {number|null} [daysSinceApplied]
  */
 
@@ -48,6 +49,7 @@ export const COLUMNS = [
   { key: 'daysSinceApplied', label: 'Days', col: 'J', index: 9, computed: true },
   { key: 'jobUrl', label: 'Job URL', col: 'K', index: 10, hyperlink: true },
   { key: 'rejectionReason', label: 'Rejection Reason', col: 'L', index: 11 },
+  { key: 'stages', label: 'Stages Reached', col: 'M', index: 12 },
 ];
 
 export const COLUMN_BY_KEY = Object.fromEntries(COLUMNS.map((c) => [c.key, c]));

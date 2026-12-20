@@ -5,6 +5,7 @@ import {
   buildJobFilterOptions,
   computeAnalytics,
   filterJobs,
+  STAGES,
   STATUS_OPTIONS,
   STATUS_COLORS,
 } from '@jobtracker/shared';
@@ -163,6 +164,12 @@ export default function Stats() {
               allLabel="All status"
             />
             <FilterChips
+              options={STAGES.map((value) => ({ value, label: 'Reached ' + value }))}
+              value={filters.stage}
+              onChange={(value) => setFilter('stage', value)}
+              allLabel="All stages"
+              />
+              <FilterChips
               options={filterOptions.months}
               value={filters.month}
               onChange={(value) => setFilter('month', value)}

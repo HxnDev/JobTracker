@@ -57,6 +57,9 @@ export function JobCard({ job, index, onPress }: Props) {
             </Pressable>
           )}
         </View>
+        {job.stages.length > 0 && (
+          <Text style={styles.meta}>Reached {job.stages.join(', ')}</Text>
+        )}
         {Boolean(job.rejectionReason) && (
           <Text numberOfLines={2} style={styles.rejectionReason}>
             Reason: {job.rejectionReason}

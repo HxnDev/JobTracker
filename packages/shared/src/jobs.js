@@ -36,6 +36,7 @@ const EMPTY_JOB = {
   status: '',
   jobUrl: '',
   rejectionReason: '',
+  stages: [],
 };
 
 /** @returns {Job} */
@@ -43,8 +44,20 @@ export function createEmptyJob() {
   return { ...EMPTY_JOB };
 }
 
+export const STAGES = ['Screening', 'Interview'];
+
+export function reachedStages(job) {
+  return STAGES.filter((stage) => job.status === stage || job.stages?.includes(stage));
+}
+
+export function changeJobField(job, key, value) {
+  const next = { ...job, [key]: value };
+  if (key === 'status') next.stages = reachedStages({ ...next, stages: reachedStages(job) });
+  return next;
+}
+
 // Turns the raw sheet arrays into clean job objects.
-// `rows` = values from A{start}:L  ·  `urlRows` = FORMULA values from K{start}:K
+// `rows` = values from A{start}:M  ·  `urlRows` = FORMULA values from K{start}:K
 /** @returns {Job[]} */
 export function mapRowsToJobs(rows, urlRows, startRow) {
   const jobs = [];
@@ -73,6 +86,7 @@ export function mapRowsToJobs(rows, urlRows, startRow) {
       status: normalizeStatus(get(8)) || 'Applied',
       jobUrl: extractUrl(urlCell),
       rejectionReason: get(11),
+      stages: reachedStages({ status: get(8), stages: get(12).split(/,\s*/) }),
       daysSinceApplied: daysSince(dateApplied),
     });
   });
@@ -202,7 +216,7 @@ export function buildJobFilterOptions(jobs) {
 /**
  * Applies the global application filters consistently across lists, KPIs, and charts.
  * @param {Job[]} jobs
- * @param {{query?: string, status?: string, month?: string, location?: string, jobSite?: string, hideRejected?: boolean}} filters
+ * @param {{query?: string, stage?: string, status?: string, month?: string, location?: string, jobSite?: string, hideRejected?: boolean}} filters
  */
 export function filterJobs(jobs, filters = {}, now = new Date()) {
   const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
@@ -213,6 +227,7 @@ export function filterJobs(jobs, filters = {}, now = new Date()) {
     if (filters.hideRejected && filters.status !== 'Rejected' && job.status === 'Rejected') {
       return false;
     }
+    if (filters.stage && !reachedStages(job).includes(filters.stage)) return false;
     if (filters.status && job.status !== filters.status) return false;
     if (filters.month === 'today' || filters.month === 'week') {
       const date = parseSheetDate(job.dateApplied);

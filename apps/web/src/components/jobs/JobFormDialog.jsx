@@ -19,6 +19,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import {
+  STAGES,
+  changeJobField,
   STATUS_OPTIONS,
   LANGUAGE_OPTIONS,
   JOB_SITE_OPTIONS,
@@ -163,7 +165,7 @@ export function JobFormDialog({ open, onOpenChange, job, jobs, onSave, onDelete,
   const duplicate = useMemo(() => {
     if (isEdit || !form.jobTitle.trim() || !form.company.trim()) return null;
     return findDuplicateApplication(jobs, form);
-  }, [form.company, form.jobTitle, form.jobUrl, isEdit, jobs]);
+  }, [form, isEdit, jobs]);
 
   useEffect(() => {
     if (open) {
@@ -174,7 +176,7 @@ export function JobFormDialog({ open, onOpenChange, job, jobs, onSave, onDelete,
   }, [open, job]);
 
   const set = (key) => (value) => {
-    setForm((f) => ({ ...f, [key]: value }));
+    setForm((f) => changeJobField(f, key, value));
   };
   const setInput = (key) => (e) => set(key)(e.target.value);
 
@@ -270,6 +272,22 @@ export function JobFormDialog({ open, onOpenChange, job, jobs, onSave, onDelete,
               onChange={set('status')}
               options={STATUS_OPTIONS}
             />
+
+            <fieldset className="sm:col-span-2">
+              <legend className="mb-2 text-sm">Stages reached</legend>
+              <div className="flex gap-4">
+                {STAGES.map((stage) => (
+                  <label key={stage} className="flex items-center gap-2 text-sm">
+                    <input type="checkbox" disabled={form.status === stage}
+                      checked={form.stages.includes(stage)}
+                      onChange={(event) => set('stages')(event.target.checked
+                        ? [...form.stages, stage]
+                        : form.stages.filter((s) => s !== stage))} />
+                    {stage}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
 
             <FieldSelect
               label="Language"

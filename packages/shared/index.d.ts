@@ -20,6 +20,7 @@ export interface Job {
   status: string;
   jobUrl: string;
   rejectionReason: string;
+  stages: string[];
   daysSinceApplied?: number | null;
 }
 
@@ -75,7 +76,11 @@ export function buildJobSuggestions(
   defaults?: string[]
 ): string[];
 export function findDuplicateApplication(jobs: Job[], candidate: Job): Job | null;
+export const STAGES: string[];
+export function reachedStages(job: Job): string[];
+export function changeJobField<T extends Job>(job: T, key: string, value: string | string[]): T;
 export interface JobFilterState {
+  stage?: string;
   query?: string;
   status?: string;
   month?: string;

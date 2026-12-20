@@ -12,6 +12,7 @@ const COLUMNS = [
   { label: 'Days Since Applied', value: (job) => job.daysSinceApplied ?? '' },
   { label: 'Job URL', value: (job) => job.jobUrl },
   { label: 'Rejection Reason', value: (job) => job.rejectionReason },
+  { label: 'Stages Reached', value: (job) => job.stages.join(', ') },
 ];
 
 function exportFilename(extension) {
@@ -69,7 +70,7 @@ export async function exportJobsAsExcel(jobs) {
   const worksheet = workbook.addWorksheet('Applications', {
     views: [{ state: 'frozen', ySplit: 1 }],
   });
-  const widths = [12, 14, 36, 28, 18, 14, 18, 14, 20, 48, 42];
+  const widths = [12, 14, 36, 28, 18, 14, 18, 14, 20, 48, 42, 26];
   worksheet.columns = COLUMNS.map((column, index) => ({
     header: column.label,
     key: `column-${index}`,

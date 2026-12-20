@@ -12,6 +12,8 @@ import {
   LANGUAGE_OPTIONS,
   LOCATION_SUGGESTIONS,
   parseSheetDate,
+  STAGES,
+  changeJobField,
   STATUS_OPTIONS,
 } from '@jobtracker/shared';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -191,10 +193,10 @@ export default function JobForm() {
   const duplicate = useMemo(() => {
     if (editing || !form.jobTitle.trim() || !form.company.trim()) return null;
     return findDuplicateApplication(jobs, form);
-  }, [editing, form.company, form.jobTitle, form.jobUrl, jobs]);
+  }, [editing, form, jobs]);
 
   const set = (key: keyof Job) => (value: string) =>
-    setForm((f) => ({ ...f, [key]: value }));
+    setForm((f) => changeJobField(f, key, value));
 
   const handleSave = async (allowDuplicate = false) => {
     const nextErrors: Record<string, string> = {};
@@ -325,6 +327,26 @@ export default function JobForm() {
             value={form.status}
             onChange={set('status')}
           />
+        </Field>
+
+        <Field label="Stages reached">
+          <View style={styles.pillWrap}>
+            {STAGES.map((stage) => {
+              const checked = form.stages.includes(stage);
+              return (
+                <Pressable key={stage} accessibilityRole="checkbox"
+                  accessibilityState={{ checked }} disabled={form.status === stage}
+                  style={[styles.pill, checked && styles.pillActive]}
+                  onPress={() => setForm((f) => ({
+                    ...f, stages: checked ? f.stages.filter((s) => s !== stage) : [...f.stages, stage],
+                  }))}>
+                  <Text style={[styles.pillLabel, checked && styles.pillLabelActive]}>
+                    {checked ? '✓ ' : ''}{stage}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
         </Field>
 
         <Field label="Language">

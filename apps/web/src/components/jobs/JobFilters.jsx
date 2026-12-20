@@ -8,7 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { STATUS_OPTIONS } from '@jobtracker/shared';
+import { STAGES, STATUS_OPTIONS } from '@jobtracker/shared';
 
 const ALL = '__all__';
 
@@ -45,7 +45,7 @@ export function JobFilters({
   showSearch = true,
 }) {
   const hasActiveFilters =
-    query || filters.status || filters.month || filters.location || filters.jobSite;
+    query || filters.stage || filters.status || filters.month || filters.location || filters.jobSite;
 
   return (
     <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
@@ -67,6 +67,12 @@ export function JobFilters({
           value={filters.status}
           onChange={(v) => setFilter('status', v)}
           options={STATUS_OPTIONS}
+        />
+        <FilterSelect
+          label="Stages"
+          value={filters.stage}
+          onChange={(v) => setFilter('stage', v)}
+          options={STAGES.map((stage) => ({ value: stage, label: 'Reached ' + stage }))}
         />
         <FilterSelect
           label="Dates"

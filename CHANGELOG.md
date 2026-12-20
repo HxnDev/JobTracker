@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Find applications that reached screening or interview even after rejection. Mark earlier stages manually when editing older applications and include them in web exports.
+
 - Choose Today or Past week alongside monthly filters in Applications and Dashboard. Past week includes today and the six preceding days.
 
 - Status, month, city, and job-site filters now update every application KPI and dashboard chart, and the selection stays active when switching between Applications and Dashboard.

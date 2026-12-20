@@ -6,6 +6,7 @@ import {
   buildJobFilterOptions,
   filterJobs,
   parseSheetDate,
+  STAGES,
   STATUS_OPTIONS,
 } from '@jobtracker/shared';
 import { router } from 'expo-router';
@@ -96,6 +97,12 @@ export default function Applications() {
         onChange={(value) => setFilter('status', value)}
       />
       <FilterChips
+        options={STAGES.map((value) => ({ value, label: 'Reached ' + value }))}
+        value={filters.stage}
+        onChange={(value) => setFilter('stage', value)}
+        allLabel="All stages"
+        />
+        <FilterChips
         options={filterOptions.months}
         value={filters.month}
         onChange={(value) => setFilter('month', value)}

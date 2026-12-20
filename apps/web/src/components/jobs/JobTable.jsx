@@ -120,6 +120,9 @@ export function JobTable({ jobs, sort, onSort, onEdit, viewMode = 'list' }) {
                     </td>
                     <td className="px-3 py-3">
                       <StatusBadge status={job.status} />
+                      {job.stages.length > 0 && (
+                        <p className="mt-1 text-xs text-muted-foreground">Reached {job.stages.join(', ')}</p>
+                      )}
                     </td>
                     <td className="px-3 py-3 text-right tabular-nums text-muted-foreground">
                       {job.daysSinceApplied ?? '—'}
@@ -194,6 +197,9 @@ export function JobTable({ jobs, sort, onSort, onEdit, viewMode = 'list' }) {
                 </>
               )}
             </div>
+            {job.stages.length > 0 && (
+              <p className="mt-2 text-xs text-primary">Reached {job.stages.join(', ')}</p>
+            )}
             {job.rejectionReason && (
               <p className="mt-3 line-clamp-2 text-xs text-rose-300/80">
                 Reason: {job.rejectionReason}

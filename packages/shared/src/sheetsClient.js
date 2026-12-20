@@ -2,7 +2,7 @@
 // passes its GIS token getter, the mobile app its expo-auth-session one.
 
 import { DATA_START_ROW, HEADER_ROW, LAST_COLUMN } from './schema.js';
-import { mapRowsToJobs, jobToEditableRow, toHyperlinkFormula } from './jobs.js';
+import { reachedStages, mapRowsToJobs, jobToEditableRow, toHyperlinkFormula } from './jobs.js';
 
 const API = 'https://sheets.googleapis.com/v4/spreadsheets';
 
@@ -83,46 +83,29 @@ export function createSheetsClient({
     return DATA_START_ROW + count;
   }
 
-  // Writes A..I (editable), K (hyperlink), and L (rejection reason) for a
-  // given row. Column J (formula) is deliberately left untouched.
+  // Save status and milestones together. Skip hidden work mode G and formula J.
   async function writeRow(rowNumber, job) {
-    const aToI = `${API}/${spreadsheetId}/values/${range(
-      `A${rowNumber}:I${rowNumber}`
-    )}?valueInputOption=USER_ENTERED`;
-
-    const kCell = `${API}/${spreadsheetId}/values/${range(
-      `K${rowNumber}`
-    )}?valueInputOption=USER_ENTERED`;
-
-    const lCell = `${API}/${spreadsheetId}/values/${range(
-      `L${rowNumber}`
-    )}?valueInputOption=USER_ENTERED`;
-
-    const lHeader = `${API}/${spreadsheetId}/values/${range(
-      `L${HEADER_ROW}`
-    )}?valueInputOption=USER_ENTERED`;
-
-    await apiFetch(aToI, {
-      method: 'PUT',
-      body: JSON.stringify({ values: [jobToEditableRow(job)] }),
+    const row = jobToEditableRow(job);
+    const cells = (address, values) => ({
+      range: `'${sheetName.replace(/'/g, "''")}'!${address}`,
+      values: [values],
     });
-
-    await Promise.all([
-      apiFetch(kCell, {
-        method: 'PUT',
-        body: JSON.stringify({
-          values: [[job.jobUrl ? toHyperlinkFormula(job.jobUrl) : '']],
-        }),
+    await apiFetch(`${API}/${spreadsheetId}/values:batchUpdate`, {
+      method: 'POST',
+      body: JSON.stringify({
+        valueInputOption: 'USER_ENTERED',
+        data: [
+          cells(`A${rowNumber}:F${rowNumber}`, row.slice(0, 6)),
+          cells(`H${rowNumber}:I${rowNumber}`, row.slice(7)),
+          cells(`K${rowNumber}:M${rowNumber}`, [
+            job.jobUrl ? toHyperlinkFormula(job.jobUrl) : '',
+            job.rejectionReason ? "'" + job.rejectionReason : '',
+            reachedStages(job).join(', '),
+          ]),
+          cells(`L${HEADER_ROW}:M${HEADER_ROW}`, ['Rejection Reason', 'Stages Reached']),
+        ],
       }),
-      apiFetch(lCell, {
-        method: 'PUT',
-        body: JSON.stringify({ values: [[job.rejectionReason || '']] }),
-      }),
-      apiFetch(lHeader, {
-        method: 'PUT',
-        body: JSON.stringify({ values: [['Rejection Reason']] }),
-      }),
-    ]);
+    });
   }
 
   async function updateJob(job) {
