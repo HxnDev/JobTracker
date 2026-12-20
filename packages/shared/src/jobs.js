@@ -113,14 +113,14 @@ export function jobToEditableRow(job) {
 
 // Generates the next sequential CH-### id.
 /** @param {Job[]} jobs */
-export function getNextJobId(jobs) {
+export function getNextJobId(jobs, sheetName) {
   let max = 0;
   for (const job of jobs) {
     const m = String(job.jobId || '').match(/(\d+)\s*$/);
     if (m) max = Math.max(max, Number(m[1]));
   }
   const next = max + 1;
-  return `CH-${String(next).padStart(3, '0')}`;
+  return `${sheetName === 'International' ? 'INT' : 'CH'}-${String(next).padStart(3, '0')}`;
 }
 
 function normalized(value) {

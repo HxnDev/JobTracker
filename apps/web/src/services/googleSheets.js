@@ -4,11 +4,9 @@ import { createSheetsClient } from '@jobtracker/shared';
 import { SPREADSHEET_ID, SHEET_NAME } from '@/config/sheet';
 import { getAccessToken, requestToken } from '@/services/googleAuth';
 
-const client = createSheetsClient({
+export const getSheetsClient = (sheetName = SHEET_NAME) => createSheetsClient({
   spreadsheetId: SPREADSHEET_ID,
-  sheetName: SHEET_NAME,
+  sheetName,
   getAccessToken,
   onUnauthorized: () => requestToken({ prompt: '' }),
 });
-
-export const { fetchJobs, addJob, updateJob, deleteJob } = client;

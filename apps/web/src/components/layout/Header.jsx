@@ -52,6 +52,8 @@ function NavTabs({ view, onViewChange }) {
 }
 
 export function Header({
+  sheet,
+  canAdd,
   view,
   onViewChange,
   onAdd,
@@ -74,7 +76,7 @@ export function Header({
               Job Tracker
             </h1>
             <p className="hidden text-xs text-muted-foreground sm:block">
-              Switzerland{lastSync ? ` · synced ${timeAgo(lastSync)}` : ''}
+              {sheet}{lastSync ? ` · synced ${timeAgo(lastSync)}` : ''}
             </p>
           </div>
         </div>
@@ -102,7 +104,7 @@ export function Header({
             <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} />
             <span className="hidden lg:inline">Refresh</span>
           </Button>
-          <Button size="sm" onClick={onAdd}>
+          <Button size="sm" disabled={!canAdd} onClick={onAdd}>
             <Plus className="h-4 w-4" />
             <span className="hidden lg:inline">Add job</span>
           </Button>

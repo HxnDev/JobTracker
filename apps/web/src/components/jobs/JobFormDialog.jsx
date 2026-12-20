@@ -149,7 +149,7 @@ const FieldSelect = ({ label, value, onChange, options, placeholder }) => (
   </div>
 );
 
-export function JobFormDialog({ open, onOpenChange, job, jobs, onSave, onDelete, saving }) {
+export function JobFormDialog({ sheet, open, onOpenChange, job, jobs, onSave, onDelete, saving }) {
   const isEdit = Boolean(job?.rowNumber);
   const [form, setForm] = useState(() => buildState(job));
   const [errors, setErrors] = useState({});
@@ -222,7 +222,7 @@ export function JobFormDialog({ open, onOpenChange, job, jobs, onSave, onDelete,
           <DialogDescription>
             {isEdit
               ? `Updating ${form.jobId} — changes are written straight to your Google Sheet.`
-              : 'A new row is appended to your Switzerland sheet with the next Job ID.'}
+              : `Adding ${form.jobId} to ${sheet}.`}
           </DialogDescription>
         </DialogHeader>
 

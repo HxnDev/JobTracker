@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
+import { SHEET_NAME } from '@/config/sheet';
 import { Header } from '@/components/layout/Header';
 import { Jobs } from '@/pages/Jobs';
 import { JobFormDialog } from '@/components/jobs/JobFormDialog';
@@ -14,10 +15,14 @@ const Dashboard = lazy(() =>
 );
 
 export function AppShell({ onSignOut }) {
-  const { jobs, loading, saving, error, lastSync, refresh, saveJob, deleteJob } =
-    useJobs(true);
-
+  const [sheet, setSheet] = useState(SHEET_NAME);
   const [view, setView] = useState('dashboard');
+  return <Tracker key={sheet} {...{ sheet, setSheet, view, setView, onSignOut }} />;
+}
+
+function Tracker({ sheet, setSheet, view, setView, onSignOut }) {
+  const { jobs, loading, saving, error, lastSync, refresh, saveJob, deleteJob } =
+    useJobs(true, sheet);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [exportOpen, setExportOpen] = useState(false);
@@ -36,7 +41,7 @@ export function AppShell({ onSignOut }) {
   const openAdd = () => {
     setEditing({
       ...createEmptyJob(),
-      jobId: getNextJobId(jobs),
+      jobId: getNextJobId(jobs, sheet),
       status: 'Applied',
     });
     setDialogOpen(true);
@@ -84,6 +89,8 @@ export function AppShell({ onSignOut }) {
   return (
     <div className="min-h-screen">
       <Header
+        sheet={sheet}
+        canAdd={Boolean(lastSync) && !loading && !saving}
         view={view}
         onViewChange={setView}
         onAdd={openAdd}
@@ -96,7 +103,18 @@ export function AppShell({ onSignOut }) {
       />
 
       <main className="container max-w-[1560px] space-y-6 py-7 lg:py-8">
-        {view === 'dashboard' ? (
+        <div className="inline-flex rounded-xl border border-border bg-card p-1">
+          {[SHEET_NAME, 'International'].map((name) => (
+            <button key={name} aria-pressed={name === sheet} disabled={saving}
+              onClick={() => setSheet(name)}
+              className="rounded-lg px-4 py-2 text-sm text-muted-foreground aria-pressed:bg-primary/15 aria-pressed:text-primary">
+              {name}
+            </button>
+          ))}
+        </div>
+        {error && view === 'dashboard' ? (
+          <p role="alert">{error} Try refreshing {sheet}.</p>
+        ) : view === 'dashboard' ? (
           <Suspense
             fallback={
               <div className="flex items-center justify-center gap-2 py-24 text-muted-foreground">
@@ -130,6 +148,7 @@ export function AppShell({ onSignOut }) {
       <JobFormDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}
+        sheet={sheet}
         job={editing}
         onSave={handleSave}
         onDelete={handleDelete}

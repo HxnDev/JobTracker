@@ -31,7 +31,7 @@ export function SignIn({ onSignIn, error, configError }) {
 
         <h1 className="text-2xl font-bold tracking-tight">Job Tracker</h1>
         <p className="mt-2 text-balance text-sm text-muted-foreground">
-          A modern interface for your Switzerland job-application sheet. Your Google Sheet
+          A modern interface for your Swiss and international applications. Your Google Sheet
           stays the source of truth — this app just makes it beautiful.
         </p>
 

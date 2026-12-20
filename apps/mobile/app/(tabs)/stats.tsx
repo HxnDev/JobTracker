@@ -36,7 +36,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChartCard, Donut, HBars, Legend, VBars } from '@/components/charts';
 import { FilterChips } from '@/components/FilterChips';
 import { Screen } from '@/components/Screen';
-import { useJobFilters } from '@/context/JobFiltersContext';
+import { SheetSwitch, useJobFilters } from '@/context/JobFiltersContext';
 import { useJobs } from '@/hooks/useJobs';
 import { colors, fonts, radius, sp } from '@/lib/theme';
 
@@ -122,6 +122,9 @@ export default function Stats() {
         </Text>
       </View>
 
+      <View style={{ marginBottom: sp(3) }}>
+        <SheetSwitch />
+      </View>
       {isPending ? (
         <View style={styles.center}>
           <ActivityIndicator color={colors.primary} />

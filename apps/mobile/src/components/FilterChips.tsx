@@ -18,6 +18,7 @@ export function FilterChips({ options, value, onChange, allLabel = 'All' }: Prop
   ];
   return (
     <ScrollView
+      style={{ flexGrow: 0 }}
       horizontal
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.row}

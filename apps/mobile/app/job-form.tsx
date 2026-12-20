@@ -33,6 +33,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useJobFilters } from '@/context/JobFiltersContext';
 import { useDeleteJob, useJobs, useSaveJob } from '@/hooks/useJobs';
 import { colors, fonts, radius, sp } from '@/lib/theme';
 
@@ -160,6 +161,7 @@ function OptionPills({
 export default function JobForm() {
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ row?: string }>();
+  const { sheet } = useJobFilters();
   const { data } = useJobs(false);
   const save = useSaveJob();
   const remove = useDeleteJob();
@@ -175,7 +177,7 @@ export default function JobForm() {
       ? { ...editing, dateApplied: formatDate(editing.dateApplied) }
       : {
           ...createEmptyJob(),
-          jobId: getNextJobId(jobs),
+          jobId: getNextJobId(jobs, sheet),
           status: 'Applied',
           dateApplied: formatDate(new Date()),
         }
@@ -280,7 +282,7 @@ export default function JobForm() {
           <Text style={styles.subtitle}>
             {editing
               ? `${form.jobId} — changes are written straight to your sheet.`
-              : `New row with ID ${form.jobId}.`}
+              : `Adding ${form.jobId} to ${sheet}.`}
           </Text>
         </View>
         <Pressable onPress={() => router.back()} hitSlop={10} style={styles.close}>

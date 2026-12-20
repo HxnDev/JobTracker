@@ -39,7 +39,7 @@ export default function SignIn() {
 
           <Text style={styles.title}>Job Tracker</Text>
           <Text style={styles.subtitle}>
-            Your Switzerland job-application sheet, in your pocket. The Google
+            Your Swiss and international applications, in your pocket. The Google
             Sheet stays the source of truth.
           </Text>
 

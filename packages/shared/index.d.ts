@@ -69,7 +69,7 @@ export function mapRowsToJobs(
   startRow: number
 ): Job[];
 export function jobToEditableRow(job: Job): string[];
-export function getNextJobId(jobs: Job[]): string;
+export function getNextJobId(jobs: Job[], sheetName?: string): string;
 export function buildJobSuggestions(
   jobs: Job[],
   key: 'jobTitle' | 'company' | 'location',

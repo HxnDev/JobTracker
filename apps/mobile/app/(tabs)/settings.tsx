@@ -4,11 +4,13 @@ import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Screen } from '@/components/Screen';
 import { useAuth } from '@/hooks/useAuth';
-import { SHEET_NAME, SHEET_URL } from '@/lib/config';
+import { useJobFilters } from '@/context/JobFiltersContext';
+import { SHEET_URL } from '@/lib/config';
 import { colors, fonts, radius, sp } from '@/lib/theme';
 
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
+  const { sheet } = useJobFilters();
   const { signOut } = useAuth();
 
   const handleSignOut = async () => {
@@ -29,10 +31,10 @@ export default function SettingsScreen() {
           </View>
           <View style={styles.rowText}>
             <Text style={styles.rowTitle}>Google Sheet</Text>
-            <Text style={styles.rowSub}>Tab: {SHEET_NAME}</Text>
+            <Text style={styles.rowSub}>Tab: {sheet}</Text>
           </View>
           <Pressable
-            onPress={() => Linking.openURL(SHEET_URL)}
+            onPress={() => Linking.openURL(SHEET_URL + (sheet === 'International' ? '#gid=1793360508' : '#gid=1526945517'))}
             hitSlop={8}
             style={({ pressed }) => pressed && styles.pressed}
           >

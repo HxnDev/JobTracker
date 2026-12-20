@@ -11,7 +11,7 @@ import {
 } from '@jobtracker/shared';
 import { router } from 'expo-router';
 import { Eye, EyeOff, Plus, Search, X } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -27,7 +27,7 @@ import { FilterChips } from '@/components/FilterChips';
 import { JobCard } from '@/components/JobCard';
 import { Screen } from '@/components/Screen';
 import { SummaryBar } from '@/components/SummaryBar';
-import { useJobFilters } from '@/context/JobFiltersContext';
+import { SheetSwitch, useJobFilters } from '@/context/JobFiltersContext';
 import { useJobs } from '@/hooks/useJobs';
 import { colors, fonts, radius, sp } from '@/lib/theme';
 
@@ -45,7 +45,11 @@ export default function Applications() {
 
   const [query, setQuery] = useState('');
   const [showRejected, setShowRejected] = useState(true);
-  const { filters, setFilter } = useJobFilters();
+  const { filters, setFilter, sheet } = useJobFilters();
+  useEffect(() => {
+    setQuery('');
+    setShowRejected(true);
+  }, [sheet]);
 
   const jobs = data ?? [];
 
@@ -160,6 +164,9 @@ export default function Applications() {
         <Text style={styles.titleSubtitle}>Track, manage and never miss an opportunity.</Text>
       </View>
 
+      <View style={{ marginBottom: sp(3) }}>
+        <SheetSwitch />
+      </View>
       {isPending ? (
         <View style={styles.center}>
           <ActivityIndicator color={colors.primary} />

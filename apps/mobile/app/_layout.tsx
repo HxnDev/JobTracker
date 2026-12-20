@@ -10,6 +10,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { JobFiltersProvider } from '@/context/JobFiltersContext';
 import { useOtaUpdates } from '@/hooks/useOtaUpdates';
 import { colors } from '@/lib/theme';
 
@@ -36,6 +37,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <QueryClientProvider client={queryClient}>
         <StatusBar style="light" />
+        <JobFiltersProvider>
         <Stack
           screenOptions={{
             headerShown: false,
@@ -44,6 +46,7 @@ export default function RootLayout() {
         >
           <Stack.Screen name="job-form" options={{ presentation: 'modal' }} />
         </Stack>
+        </JobFiltersProvider>
       </QueryClientProvider>
     </GestureHandlerRootView>
   );

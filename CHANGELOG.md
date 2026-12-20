@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Switch between Switzerland and International in Applications and Dashboard. Each tab keeps its own applications, suggestions and job IDs.
+
 - Entering a rejection reason now selects Rejected automatically on web and mobile.
 
 - Find applications that reached screening or interview even after rejection. Mark earlier stages manually when editing older applications and include them in web exports.

@@ -1,9 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
-import { fetchJobs, addJob, updateJob, deleteJob as deleteJobApi } from '@/services/googleSheets';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { getSheetsClient } from '@/services/googleSheets';
 
-export function useJobs(enabled) {
+export function useJobs(enabled, sheetName) {
+  const { fetchJobs, addJob, updateJob, deleteJob: deleteJobApi } = useMemo(
+    () => getSheetsClient(sheetName), [sheetName]
+  );
   const [jobs, setJobs] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   const [lastSync, setLastSync] = useState(null);
@@ -21,7 +24,7 @@ export function useJobs(enabled) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [fetchJobs]);
 
   useEffect(() => {
     if (enabled) load().catch(() => {});
@@ -45,7 +48,7 @@ export function useJobs(enabled) {
     } finally {
       setSaving(false);
     }
-  }, []);
+  }, [addJob, updateJob]);
 
   // Refetch after delete so remaining rowNumbers match the shifted sheet.
   const deleteJob = useCallback(async (job) => {
@@ -56,7 +59,7 @@ export function useJobs(enabled) {
     } finally {
       setSaving(false);
     }
-  }, [load]);
+  }, [load, deleteJobApi]);
 
   return { jobs, loading, saving, error, lastSync, refresh: load, saveJob, deleteJob };
 }

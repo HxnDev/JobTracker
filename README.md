@@ -28,12 +28,12 @@ Track job applications, review hiring trends, and export filtered results from t
 
 ## How the sheet is mapped
 
-The `Switzerland` tab has decorative rows (title in row 1, group headers in row 2,
+Both `Switzerland` and `International` have decorative rows (title in row 1, group headers in row 2,
 column headers in row 3), so data starts at **row 4**. Columns:
 
 | Col | Field | Notes |
 | --- | ----- | ----- |
-| A | Job ID | auto-generated `CH-###` for new rows |
+| A | Job ID | auto-generated `CH-###` or `INT-###` by tab |
 | B | Date Applied | parsed from `dd.mm.yy` and `dd.mm.yyyy` |
 | C | Job Title | |
 | D | Company | |
@@ -45,6 +45,12 @@ column headers in row 3), so data starts at **row 4**. Columns:
 | J | Days Since Applied | **read-only formula — never written** |
 | K | Job URL | stored as `=HYPERLINK(url,"Open Job")` |
 | L | Rejection Reason | optional free-text note |
+| M | Stages Reached | Screening and/or Interview, retained after rejection |
+
+Choose a tab before adding or editing applications. Date filters use the application
+date. Past week includes today and the preceding six days. Combine a current status
+with a reached stage to find past interviews. For older rejections, mark known
+stages manually. Changes made directly in Sheets cannot record previous statuses automatically.
 
 ## Local setup
 
