@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The Past week cards and filter now count the same seven calendar days and exclude future dates.
+
 - Switch between Switzerland and International in Applications and Dashboard. Each tab keeps its own applications, suggestions and job IDs.
 
 - Entering a rejection reason now selects Rejected automatically on web and mobile.

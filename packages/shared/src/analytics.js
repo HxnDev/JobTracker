@@ -1,3 +1,4 @@
+import { filterJobs } from './jobs.js';
 import { parseSheetDate, daysSince, formatDate } from './dates.js';
 import {
   STATUS_OPTIONS,
@@ -62,7 +63,7 @@ export function computeAnalytics(jobs) {
   let offers = 0;
   let rejected = 0;
   let responses = 0;
-  let thisWeek = 0;
+  const thisWeek = filterJobs(jobs, { month: 'week' }).length;
   let daysSum = 0;
   let daysCount = 0;
   let latest = null;
@@ -87,7 +88,6 @@ export function computeAnalytics(jobs) {
 
     const d = daysSince(job.dateApplied);
     if (d !== null) {
-      if (d <= 7) thisWeek += 1;
       daysSum += d;
       daysCount += 1;
     }

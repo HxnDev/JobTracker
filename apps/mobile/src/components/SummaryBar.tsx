@@ -1,5 +1,5 @@
 import type { Job } from '@jobtracker/shared';
-import { daysSince } from '@jobtracker/shared';
+import { filterJobs } from '@jobtracker/shared';
 import { useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { colors, fonts, radius, sp } from '@/lib/theme';
@@ -10,14 +10,12 @@ function computeStats(jobs: Job[]) {
   let applied = 0;
   let inProcess = 0;
   let closed = 0;
-  let thisWeek = 0;
+  const thisWeek = filterJobs(jobs, { month: 'week' }).length;
   for (const job of jobs) {
     const s = job.status;
     if (s === 'Applied') applied += 1;
     if (IN_PROCESS.has(s)) inProcess += 1;
     if (s === 'Rejected') closed += 1;
-    const d = daysSince(job.dateApplied);
-    if (d !== null && d <= 7) thisWeek += 1;
   }
   return { total: jobs.length, applied, inProcess, closed, thisWeek };
 }
@@ -43,7 +41,7 @@ export function SummaryBar({ jobs }: { jobs: Job[] }) {
       <Stat label="Applied" value={stats.applied} color={colors.primary} />
       <Stat label="In process" value={stats.inProcess} color="#f5bf4f" />
       <Stat label="Rejected" value={stats.closed} color="#ef6767" />
-      <Stat label="This week" value={stats.thisWeek} color="#75c9a4" />
+      <Stat label="Past week" value={stats.thisWeek} color="#75c9a4" />
     </ScrollView>
   );
 }

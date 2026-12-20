@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { daysSince } from '@jobtracker/shared';
+import { filterJobs } from '@jobtracker/shared';
 import { BarChart3, Clock3, FileText, Send, XCircle } from 'lucide-react';
 
 function computeStats(jobs) {
@@ -8,14 +8,12 @@ function computeStats(jobs) {
   let applied = 0;
   let inProcess = 0;
   let rejected = 0;
-  let thisWeek = 0;
+  const thisWeek = filterJobs(jobs, { month: 'week' }).length;
   for (const job of jobs) {
     const s = job.status;
     if (s === 'Applied') applied += 1;
     if (interviewing.has(s)) inProcess += 1;
     if (s === 'Rejected') rejected += 1;
-    const d = daysSince(job.dateApplied);
-    if (d !== null && d <= 7) thisWeek += 1;
   }
   return { total: jobs.length, applied, inProcess, rejected, thisWeek };
 }
@@ -45,7 +43,7 @@ export function SummaryBar({ jobs }) {
       <Stat icon={Send} label="Applied" value={stats.applied} accent="text-primary" iconBg="bg-primary/10" />
       <Stat icon={Clock3} label="In Process" value={stats.inProcess} accent="text-amber-300" iconBg="bg-amber-400/10" />
       <Stat icon={XCircle} label="Rejected" value={stats.rejected} accent="text-rose-400" iconBg="bg-rose-400/10" />
-      <Stat icon={BarChart3} label="This Week" value={stats.thisWeek} accent="text-emerald-300" iconBg="bg-emerald-400/10" />
+      <Stat icon={BarChart3} label="Past week" value={stats.thisWeek} accent="text-emerald-300" iconBg="bg-emerald-400/10" />
     </motion.div>
   );
 }

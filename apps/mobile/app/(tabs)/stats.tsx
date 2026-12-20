@@ -223,7 +223,7 @@ export default function Stats() {
             />
             <Kpi
               icon={CalendarClock}
-              label="This week"
+              label="Past week"
               value={a.thisWeek}
               sub="last 7 days"
               tint={colors.primary}

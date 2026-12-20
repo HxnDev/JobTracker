@@ -196,7 +196,7 @@ export function Dashboard({ jobs, filters, setFilter, onClearFilters }) {
         />
         <KpiCard
           icon={CalendarClock}
-          label="This week"
+          label="Past week"
           value={a.thisWeek}
           sub="applied in last 7 days"
           accent="bg-emerald-500/10 text-emerald-300 ring-1 ring-emerald-500/20"
