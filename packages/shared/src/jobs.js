@@ -52,7 +52,8 @@ export function reachedStages(job) {
 
 export function changeJobField(job, key, value) {
   const next = { ...job, [key]: value };
-  if (key === 'status') next.stages = reachedStages({ ...next, stages: reachedStages(job) });
+  if (key === 'rejectionReason' && value.trim()) next.status = 'Rejected';
+  if (key === 'status' || next.status !== job.status) next.stages = reachedStages({ ...next, stages: reachedStages(job) });
   return next;
 }
 

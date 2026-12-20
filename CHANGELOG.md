@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Entering a rejection reason now selects Rejected automatically on web and mobile.
+
 - Find applications that reached screening or interview even after rejection. Mark earlier stages manually when editing older applications and include them in web exports.
 
 - Choose Today or Past week alongside monthly filters in Applications and Dashboard. Past week includes today and the six preceding days.
