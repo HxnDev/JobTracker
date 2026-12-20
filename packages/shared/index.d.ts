@@ -90,7 +90,7 @@ export interface JobFilterOptions {
 }
 export function jobMonthKey(value: Job['dateApplied']): string;
 export function buildJobFilterOptions(jobs: Job[]): JobFilterOptions;
-export function filterJobs(jobs: Job[], filters?: JobFilterState): Job[];
+export function filterJobs(jobs: Job[], filters?: JobFilterState, now?: Date): Job[];
 
 // ---------- analytics ----------
 export interface CountEntry {

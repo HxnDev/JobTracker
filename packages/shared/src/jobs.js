@@ -195,6 +195,7 @@ export function buildJobFilterOptions(jobs) {
       };
     });
 
+  months.unshift({ value: 'today', label: 'Today' }, { value: 'week', label: 'Past week' });
   return { locations, jobSites, months };
 }
 
@@ -203,14 +204,20 @@ export function buildJobFilterOptions(jobs) {
  * @param {Job[]} jobs
  * @param {{query?: string, status?: string, month?: string, location?: string, jobSite?: string, hideRejected?: boolean}} filters
  */
-export function filterJobs(jobs, filters = {}) {
+export function filterJobs(jobs, filters = {}, now = new Date()) {
+  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  const start = new Date(end);
+  start.setDate(end.getDate() - (filters.month === 'week' ? 7 : 1));
   const query = normalized(filters.query);
   return jobs.filter((job) => {
     if (filters.hideRejected && filters.status !== 'Rejected' && job.status === 'Rejected') {
       return false;
     }
     if (filters.status && job.status !== filters.status) return false;
-    if (filters.month && jobMonthKey(job.dateApplied) !== filters.month) return false;
+    if (filters.month === 'today' || filters.month === 'week') {
+      const date = parseSheetDate(job.dateApplied);
+      if (!date || date < start || date >= end) return false;
+    } else if (filters.month && jobMonthKey(job.dateApplied) !== filters.month) return false;
     if (filters.location && job.location !== filters.location) return false;
     if (filters.jobSite && job.jobSite !== filters.jobSite) return false;
     if (query) {

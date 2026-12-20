@@ -99,7 +99,7 @@ export default function Applications() {
         options={filterOptions.months}
         value={filters.month}
         onChange={(value) => setFilter('month', value)}
-        allLabel="All months"
+        allLabel="All dates"
       />
       <FilterChips
         options={filterOptions.locations}

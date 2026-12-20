@@ -69,7 +69,7 @@ export function JobFilters({
           options={STATUS_OPTIONS}
         />
         <FilterSelect
-          label="Months"
+          label="Dates"
           value={filters.month}
           onChange={(v) => setFilter('month', v)}
           options={months}
