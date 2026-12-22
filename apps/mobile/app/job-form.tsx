@@ -34,6 +34,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useJobFilters } from '@/context/JobFiltersContext';
+import { SHEET_NAME } from '@/lib/config';
 import { useDeleteJob, useJobs, useSaveJob } from '@/hooks/useJobs';
 import { colors, fonts, radius, sp } from '@/lib/theme';
 
@@ -160,11 +161,13 @@ function OptionPills({
 
 export default function JobForm() {
   const insets = useSafeAreaInsets();
-  const params = useLocalSearchParams<{ row?: string }>();
-  const { sheet } = useJobFilters();
-  const { data } = useJobs(false);
-  const save = useSaveJob();
-  const remove = useDeleteJob();
+  const params = useLocalSearchParams<{ row?: string; sheet?: string }>();
+  const { sheet: selected } = useJobFilters();
+  const sheet = params.sheet === 'International' || params.sheet === SHEET_NAME
+    ? params.sheet : selected;
+  const { data } = useJobs(false, sheet);
+  const save = useSaveJob(sheet);
+  const remove = useDeleteJob(sheet);
 
   const jobs = useMemo(() => data ?? [], [data]);
   const editing = useMemo(() => {

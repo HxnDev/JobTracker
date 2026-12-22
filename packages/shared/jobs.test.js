@@ -1,8 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  changeJobField, createSheetsClient, filterJobs, getNextJobId, mapRowsToJobs,
+  applicationScope, changeJobField, createSheetsClient, filterJobs, getNextJobId, mapRowsToJobs,
 } from './src/index.js';
+
+test('global search preserves matching rows from both sheets and respects filters', () => {
+  const swiss = [{ rowNumber: 4, company: 'Acme', status: 'Applied' }];
+  const abroad = [{ rowNumber: 4, company: 'Acme', status: 'Rejected' }];
+  for (const [sheet, jobs, other, more] of [
+    ['Switzerland', swiss, 'International', abroad],
+    ['International', abroad, 'Switzerland', swiss],
+  ]) {
+    const scope = applicationScope(sheet, jobs, other, more, true);
+    const results = filterJobs(scope, { query: 'acme' });
+    assert.deepEqual(results.map((job) => job.sourceSheet), [sheet, other]);
+    assert.equal(filterJobs(scope, { query: 'acme', hideRejected: true })[0].sourceSheet, 'Switzerland');
+    assert.equal(applicationScope(sheet, jobs, other, more, false), jobs);
+    assert.equal(jobs[0].sourceSheet, undefined);
+  }
+});
 
 test('relative dates include today, exclude future dates and cross years', () => {
   const now = new Date(2027, 0, 2, 14);

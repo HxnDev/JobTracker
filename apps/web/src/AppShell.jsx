@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 import { SHEET_NAME } from '@/config/sheet';
@@ -7,7 +7,7 @@ import { Jobs } from '@/pages/Jobs';
 import { JobFormDialog } from '@/components/jobs/JobFormDialog';
 import { ExportDialog } from '@/components/jobs/ExportDialog';
 import { useJobs } from '@/hooks/useJobs';
-import { getNextJobId, createEmptyJob } from '@jobtracker/shared';
+import { applicationScope, getNextJobId, createEmptyJob } from '@jobtracker/shared';
 
 // Charts (recharts) are heavy — only load them when the Dashboard is opened.
 const Dashboard = lazy(() =>
@@ -21,10 +21,20 @@ export function AppShell({ onSignOut }) {
 }
 
 function Tracker({ sheet, setSheet, view, setView, onSignOut }) {
-  const { jobs, loading, saving, error, lastSync, refresh, saveJob, deleteJob } =
-    useJobs(true, sheet);
+  const [query, setQuery] = useState('');
+  const searching = Boolean(query.trim());
+  const otherSheet = sheet === SHEET_NAME ? 'International' : SHEET_NAME;
+  const current = useJobs(true, sheet);
+  const other = useJobs(searching, otherSheet);
+  const { jobs, loading, error, lastSync } = current;
+  const results = useMemo(
+    () => applicationScope(sheet, jobs, otherSheet, other.jobs, searching),
+    [sheet, jobs, otherSheet, other.jobs, searching]
+  );
+  const saving = current.saving || other.saving;
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState(null);
+  const editor = editing?.sourceSheet === otherSheet ? other : current;
   const [exportOpen, setExportOpen] = useState(false);
   const [filters, setFilters] = useState({
     status: '', stage: '',
@@ -55,7 +65,7 @@ function Tracker({ sheet, setSheet, view, setView, onSignOut }) {
   const handleSave = async (job) => {
     const isEdit = Boolean(job.rowNumber);
     try {
-      await saveJob(job);
+      await editor.saveJob(job);
       toast.success(isEdit ? 'Application updated' : 'Application added', {
         description: `${job.jobTitle} · ${job.company}`,
       });
@@ -67,7 +77,7 @@ function Tracker({ sheet, setSheet, view, setView, onSignOut }) {
 
   const handleDelete = async (job) => {
     try {
-      await deleteJob(job);
+      await editor.deleteJob(job);
       toast.success('Application deleted', {
         description: `${job.jobTitle} · ${job.company}`,
       });
@@ -79,7 +89,7 @@ function Tracker({ sheet, setSheet, view, setView, onSignOut }) {
 
   const handleRefresh = async () => {
     try {
-      await refresh();
+      await Promise.all([current.refresh(), searching && other.refresh()]);
       toast.success('Synced with Google Sheets');
     } catch (err) {
       toast.error('Refresh failed', { description: err.message });
@@ -92,13 +102,16 @@ function Tracker({ sheet, setSheet, view, setView, onSignOut }) {
         sheet={sheet}
         canAdd={Boolean(lastSync) && !loading && !saving}
         view={view}
-        onViewChange={setView}
+        onViewChange={(next) => {
+          if (next !== view) setQuery('');
+          setView(next);
+        }}
         onAdd={openAdd}
         onRefresh={handleRefresh}
         onExport={() => setExportOpen(true)}
         exportDisabled={loading || jobs.length === 0}
         onSignOut={onSignOut}
-        loading={loading}
+        loading={loading || (searching && other.loading)}
         lastSync={lastSync}
       />
 
@@ -132,9 +145,11 @@ function Tracker({ sheet, setSheet, view, setView, onSignOut }) {
           </Suspense>
         ) : (
           <Jobs
-            jobs={jobs}
-            loading={loading}
-            error={error}
+            jobs={results}
+            query={query}
+            setQuery={setQuery}
+            loading={loading || (searching && other.loading)}
+            error={error || (searching && other.error)}
             onEdit={openEdit}
             onAdd={openAdd}
             onRetry={handleRefresh}
@@ -148,12 +163,12 @@ function Tracker({ sheet, setSheet, view, setView, onSignOut }) {
       <JobFormDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}
-        sheet={sheet}
+        sheet={editing?.sourceSheet ?? sheet}
         job={editing}
         onSave={handleSave}
         onDelete={handleDelete}
         saving={saving}
-        jobs={jobs}
+        jobs={editor.jobs}
       />
       <ExportDialog open={exportOpen} onOpenChange={setExportOpen} jobs={jobs} />
     </div>

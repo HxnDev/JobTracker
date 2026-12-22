@@ -27,6 +27,8 @@ function compare(a, b, key) {
 
 export function Jobs({
   jobs,
+  query,
+  setQuery,
   loading,
   error,
   onEdit,
@@ -36,7 +38,6 @@ export function Jobs({
   setFilter,
   onClearFilters,
 }) {
-  const [query, setQuery] = useState('');
   const [sort, setSort] = useState({ key: 'dateApplied', dir: 'desc' });
   const [showRejected, setShowRejected] = useState(true);
   const [viewMode, setViewMode] = useState('list');
@@ -50,8 +51,8 @@ export function Jobs({
     () =>
       filters.status && filters.status !== 'Rejected'
         ? 0
-        : filterJobs(jobs, { ...filters, status: 'Rejected' }).length,
-    [filters, jobs]
+        : filterJobs(jobs, { ...filters, query, status: 'Rejected' }).length,
+    [filters, jobs, query]
   );
 
   const visibleJobs = useMemo(() => {
@@ -99,7 +100,7 @@ export function Jobs({
 
         <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
           <span>
-            {visibleJobs.length} of {jobs.length} applications
+            {visibleJobs.length} of {jobs.length} applications{query.trim() && ' across both regions'}
           </span>
           <div className="flex flex-wrap items-center gap-2">
             {rejectedCount > 0 && (
@@ -156,12 +157,12 @@ export function Jobs({
           </div>
         </div>
 
-        {loading && jobs.length === 0 ? (
+        {loading && (query.trim() || jobs.length === 0) ? (
           <div className="flex items-center justify-center gap-2 py-24 text-muted-foreground">
             <Loader2 className="h-5 w-5 animate-spin" />
             Loading your sheet…
           </div>
-        ) : error && jobs.length === 0 ? (
+        ) : error && (query.trim() || jobs.length === 0) ? (
           <div className="glass flex flex-col items-center gap-3 rounded-2xl border border-destructive/30 py-20 text-center">
             <p className="font-medium text-destructive">Couldn’t load the sheet</p>
             <p className="max-w-md text-sm text-muted-foreground">{error}</p>

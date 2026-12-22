@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Search Swiss and international applications together on web and mobile. Clear the search to return to the selected region.
+
 - The Past week cards and filter now count the same seven calendar days and exclude future dates.
 
 - Switch between Switzerland and International in Applications and Dashboard. Each tab keeps its own applications, suggestions and job IDs.

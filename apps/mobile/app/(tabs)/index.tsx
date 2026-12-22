@@ -3,6 +3,7 @@
 
 import type { Job } from '@jobtracker/shared';
 import {
+  applicationScope,
   buildJobFilterOptions,
   filterJobs,
   parseSheetDate,
@@ -29,6 +30,7 @@ import { Screen } from '@/components/Screen';
 import { SummaryBar } from '@/components/SummaryBar';
 import { SheetSwitch, useJobFilters } from '@/context/JobFiltersContext';
 import { useJobs } from '@/hooks/useJobs';
+import { SHEET_NAME } from '@/lib/config';
 import { colors, fonts, radius, sp } from '@/lib/theme';
 
 function sortByDateDesc(jobs: Job[]) {
@@ -41,7 +43,7 @@ function sortByDateDesc(jobs: Job[]) {
 
 export default function Applications() {
   const insets = useSafeAreaInsets();
-  const { data, isPending, isRefetching, error, refetch } = useJobs();
+  const current = useJobs();
 
   const [query, setQuery] = useState('');
   const [showRejected, setShowRejected] = useState(true);
@@ -51,14 +53,25 @@ export default function Applications() {
     setShowRejected(true);
   }, [sheet]);
 
-  const jobs = data ?? [];
+  const searching = Boolean(query.trim());
+  const otherSheet = sheet === SHEET_NAME ? 'International' : SHEET_NAME;
+  const other = useJobs(searching, otherSheet);
+  const jobs = useMemo(
+    () => applicationScope(sheet, current.data ?? [], otherSheet, other.data ?? [], searching),
+    [sheet, current.data, otherSheet, other.data, searching]
+  );
+  const { isPending, error } = current;
+  const refetch = () => {
+    void current.refetch();
+    if (searching) void other.refetch();
+  };
 
   const rejectedCount = useMemo(
     () =>
       filters.status && filters.status !== 'Rejected'
         ? 0
-        : filterJobs(jobs, { ...filters, status: 'Rejected' }).length,
-    [filters, jobs]
+        : filterJobs(jobs, { ...filters, query, status: 'Rejected' }).length,
+    [filters, jobs, query]
   );
 
   const filterOptions = useMemo(() => buildJobFilterOptions(jobs), [jobs]);
@@ -82,7 +95,7 @@ export default function Applications() {
         <TextInput
           value={query}
           onChangeText={setQuery}
-          placeholder="Search title, company, location…"
+          placeholder="Search Switzerland and International…"
           placeholderTextColor={colors.textFaint}
           style={styles.searchInput}
           returnKeyType="search"
@@ -127,7 +140,7 @@ export default function Applications() {
 
       <View style={styles.countRow}>
         <Text style={styles.countText}>
-          {visibleJobs.length} of {jobs.length} applications
+          {visibleJobs.length} of {jobs.length} applications{searching && ' · Both regions'}
         </Text>
         {rejectedCount > 0 && (
           <Pressable
@@ -182,8 +195,8 @@ export default function Applications() {
         </View>
       ) : (
         <FlatList
-          data={visibleJobs}
-          keyExtractor={(job) => String(job.rowNumber)}
+          data={searching && (other.isPending || other.error) ? [] : visibleJobs}
+          keyExtractor={(job) => `${job.sourceSheet}:${job.rowNumber}`}
           renderItem={({ item, index }) => (
             <JobCard
               job={item}
@@ -191,7 +204,7 @@ export default function Applications() {
               onPress={(job) =>
                 router.push({
                   pathname: '/job-form',
-                  params: { row: String(job.rowNumber) },
+                  params: { row: String(job.rowNumber), sheet: job.sourceSheet ?? sheet },
                 })
               }
             />
@@ -204,7 +217,7 @@ export default function Applications() {
           ]}
           refreshControl={
             <RefreshControl
-              refreshing={isRefetching}
+              refreshing={current.isRefetching || (searching && other.isRefetching)}
               onRefresh={refetch}
               tintColor={colors.primary}
               colors={[colors.primary]}
@@ -212,11 +225,19 @@ export default function Applications() {
             />
           }
           ListEmptyComponent={
-            <View style={styles.center}>
-              <Text style={styles.centerText}>
-                No applications match your filters.
-              </Text>
-            </View>
+            searching && other.isPending ? (
+              <ActivityIndicator color={colors.primary} />
+            ) : searching && other.error ? (
+              <Pressable onPress={refetch} style={styles.center}>
+                <Text style={styles.centerText}>Couldn’t load {otherSheet}. Tap to retry.</Text>
+              </Pressable>
+            ) : (
+              <View style={styles.center}>
+                <Text style={styles.centerText}>
+                  No applications match your filters.
+                </Text>
+              </View>
+            )
           }
         />
       )}
@@ -285,6 +306,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: sp(4),
   },
   countText: {
+    flexShrink: 1,
     color: colors.textMuted,
     fontFamily: fonts.regular,
     fontSize: 12,

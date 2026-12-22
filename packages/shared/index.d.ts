@@ -8,6 +8,7 @@ export const DATA_START_ROW: number;
 export const LAST_COLUMN: string;
 
 export interface Job {
+  sourceSheet?: string;
   rowNumber: number | null;
   jobId: string;
   dateApplied: string | Date;
@@ -95,6 +96,7 @@ export interface JobFilterOptions {
 }
 export function jobMonthKey(value: Job['dateApplied']): string;
 export function buildJobFilterOptions(jobs: Job[]): JobFilterOptions;
+export function applicationScope(sheet: string, jobs: Job[], otherSheet: string, otherJobs: Job[], searching: boolean): Job[];
 export function filterJobs(jobs: Job[], filters?: JobFilterState, now?: Date): Job[];
 
 // ---------- analytics ----------

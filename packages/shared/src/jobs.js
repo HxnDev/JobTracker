@@ -44,6 +44,15 @@ export function createEmptyJob() {
   return { ...EMPTY_JOB };
 }
 
+// Row numbers are unique only within a sheet. Keep the source on search results.
+export function applicationScope(sheet, jobs, otherSheet, otherJobs, searching) {
+  if (!searching) return jobs;
+  return [
+    ...jobs.map((job) => ({ ...job, sourceSheet: sheet })),
+    ...otherJobs.map((job) => ({ ...job, sourceSheet: otherSheet })),
+  ];
+}
+
 export const STAGES = ['Screening', 'Interview'];
 
 export function reachedStages(job) {

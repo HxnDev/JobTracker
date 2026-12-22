@@ -55,7 +55,7 @@ export function JobFilters({
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search title, company, location…"
+            placeholder="Search Switzerland and International…"
             className="h-9 pl-9"
           />
         </div>

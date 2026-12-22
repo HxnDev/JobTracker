@@ -4,13 +4,14 @@ import { useMemo } from 'react';
 import { useJobFilters } from '@/context/JobFiltersContext';
 import { makeClient } from '@/lib/sheets';
 
-function useSheet() {
-  const { sheet } = useJobFilters();
+function useSheet(sourceSheet?: string) {
+  const { sheet: selected } = useJobFilters();
+  const sheet = sourceSheet ?? selected;
   return useMemo(() => ({ sheetsClient: makeClient(sheet), queryKey: ['jobs', sheet] }), [sheet]);
 }
 
-export function useJobs(enabled = true) {
-  const { sheetsClient, queryKey } = useSheet();
+export function useJobs(enabled = true, sourceSheet?: string) {
+  const { sheetsClient, queryKey } = useSheet(sourceSheet);
   return useQuery({
     queryKey,
     queryFn: () => sheetsClient.fetchJobs(),
@@ -19,8 +20,8 @@ export function useJobs(enabled = true) {
   });
 }
 
-export function useSaveJob() {
-  const { sheetsClient, queryKey } = useSheet();
+export function useSaveJob(sourceSheet?: string) {
+  const { sheetsClient, queryKey } = useSheet(sourceSheet);
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (job: Job) =>
@@ -31,8 +32,8 @@ export function useSaveJob() {
   });
 }
 
-export function useDeleteJob() {
-  const { sheetsClient, queryKey } = useSheet();
+export function useDeleteJob(sourceSheet?: string) {
+  const { sheetsClient, queryKey } = useSheet(sourceSheet);
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (job: Job) => sheetsClient.deleteJob(job),

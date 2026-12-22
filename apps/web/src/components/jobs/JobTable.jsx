@@ -93,7 +93,7 @@ export function JobTable({ jobs, sort, onSort, onEdit, viewMode = 'list' }) {
                 const rejected = job.status === 'Rejected';
                 return (
                   <tr
-                    key={job.rowNumber}
+                    key={`${job.sourceSheet}:${job.rowNumber}`}
                     className="border-b border-border/40 transition-colors last:border-0 hover:bg-secondary/30"
                   >
                     <td className="px-3 py-3 font-mono text-xs text-muted-foreground">
@@ -166,7 +166,7 @@ export function JobTable({ jobs, sort, onSort, onEdit, viewMode = 'list' }) {
       >
         {jobs.map((job) => (
           <button
-            key={job.rowNumber}
+            key={`${job.sourceSheet}:${job.rowNumber}`}
             onClick={() => onEdit(job)}
             className="glass rounded-xl border border-border/70 p-4 text-left transition-colors active:bg-secondary/40"
           >
